@@ -1,0 +1,19 @@
+# Arquivos de output e logs
+outputs/*.log
+logs/*.log
+
+# Arquivos temporários
+*.tmp
+*.swp
+*~
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Vagrant
+.vagrant/
+
+# Configurações locais
+*.local

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Ambientes - Projeto Cloud</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+        }
+        
+        .btn-info:hover {
+            background: #138496;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-em_execucao {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .status-terminado {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        .status-erro {
+            color: #ffc107;
+            font-weight: 600;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Gerenciador de Ambientes de Execução</h1>
+        
+        <div id="alert-container"></div>
+        
+        <div class="form-section">
+            <h2>Criar Novo Ambiente</h2>
+            <form id="form-criar">
+                <div class="form-group">
+                    <label for="nome">Nome do Ambiente:</label>
+                    <input type="text" id="nome" name="nome" required placeholder="Ex: meu-ambiente-1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cpu">CPU (cores):</label>
+                    <input type="number" id="cpu" name="cpu" min="1" max="4" value="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="memoria">Memória (MB):</label>
+                    <input type="number" id="memoria" name="memoria" min="256" max="4096" step="256" value="512" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="programa">Programa/Comando a Executar:</label>
+                    <input type="text" id="programa" name="programa" required placeholder="Ex: sleep 60 ou python3 script.py">
+                </div>
+                
+                <button type="submit">Criar Ambiente</button>
+            </form>
+        </div>
+        
+        <div class="form-section">
+            <h2>Ambientes Criados</h2>
+            <button onclick="listarAmbientes()" class="btn-info">🔄 Atualizar Lista</button>
+            <div id="lista-ambientes">
+                <p>Carregando...</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modal-output" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2>Output do Programa</h2>
+            <pre id="output-content"></pre>
+        </div>
+    </div>
+    
+    <script>
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        document.getElementById('form-criar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('api.php?action=criar', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if(data.success) {
+                    showAlert('Ambiente criado com sucesso!', 'success');
+                    e.target.reset();
+                    listarAmbientes();
+                } else {
+                    showAlert('Erro ao criar ambiente: ' + data.error, 'error');
+                }
+            } catch(error) {
+                showAlert('Erro de conexão: ' + error.message, 'error');
+            }
+        });
+        
+        async function listarAmbientes() {
+            try {
+                const response = await fetch('api.php?action=listar');
+                const data = await response.json();
+                
+                if(data.success) {
+                    renderizarLista(data.output);
+                } else {
+                    showAlert('Erro ao listar ambientes', 'error');
+                }
+            } catch(error) {
+                showAlert('Erro de conexão: ' + error.message, 'error');
+            }
+        }
+        
+        function renderizarLista(output) {
+            const container = document.getElementById('lista-ambientes');
+            
+            if(!output || output.trim() === '') {
+                container.innerHTML = '<p>Nenhum ambiente criado ainda.</p>';
+                return;
+            }
+            
+            const linhas = output.trim().split('\n');
+            
+            let html = '<table><thead><tr><th>ID</th><th>Nome</th><th>Status</th><th>CPU</th><th>Memória</th><th>PID</th><th>Criado em</th><th>Ações</th></tr></thead><tbody>';
+            
+            linhas.forEach(linha => {
+                const match = linha.match(/ID: (\d+) \| Nome: (.+?) \| Status: (.+?) \| CPU: (\d+) \| Mem: (\d+) \| PID: (\d+) \| Criado: (.+)/);
+                
+                if(match) {
+                    const [, id, nome, status, cpu, mem, pid, criado] = match;
+                    html += `
+                        <tr>
+                            <td>${id}</td>
+                            <td>${nome}</td>
+                            <td class="status-${status}">${status}</td>
+                            <td>${cpu}</td>
+                            <td>${mem} MB</td>
+                            <td>${pid}</td>
+                            <td>${criado}</td>
+                            <td class="actions">
+                                <button class="btn-danger" onclick="removerAmbiente(${id})">Remover</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        async function removerAmbiente(id) {
+            if(!confirm('Tem certeza que deseja remover este ambiente?')) {
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('id', id);
+            
+            try {
+                const response = await fetch('api.php?action=remover', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if(data.success) {
+                    showAlert('Ambiente removido com sucesso!', 'success');
+                    listarAmbientes();
+                } else {
+                    showAlert('Erro ao remover ambiente', 'error');
+                }
+            } catch(error) {
+                showAlert('Erro de conexão: ' + error.message, 'error');
+            }
+        }
+        
+        function fecharModal() {
+            document.getElementById('modal-output').style.display = 'none';
+        }
+        
+        // Carregar lista ao abrir a página
+        listarAmbientes();
+        
+        // Atualizar a cada 5 segundos
+        setInterval(listarAmbientes, 5000);
+    </script>
+</body>
+</html>
